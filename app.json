@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "gymApp",
-    "slug": "gymApp",
+    "name": "Gym Leveling",
+    "slug": "gym-leveling",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -25,6 +25,11 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-font",
+      "expo-sqlite",
+      "expo-video"
+    ]
   }
 }

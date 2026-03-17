@@ -1,20 +1,54 @@
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
+import { useEffect } from 'react';
+import { useFonts } from 'expo-font';
+import {
+  Orbitron_400Regular,
+  Orbitron_500Medium,
+  Orbitron_700Bold,
+} from '@expo-google-fonts/orbitron';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AppNavigator } from './src/navigation/AppNavigator';
+import { useAppStore } from './src/store/useAppStore';
+import { theme } from './src/core/theme/theme';
+import { FeedbackOverlay } from './src/core/ui/FeedbackOverlay';
 
 export default function App() {
+  const initialize = useAppStore((state) => state.initialize);
+  const isBootstrapped = useAppStore((state) => state.isBootstrapped);
+
+  const [fontsLoaded] = useFonts({
+    Orbitron_400Regular,
+    Orbitron_500Medium,
+    Orbitron_700Bold,
+  });
+
+  useEffect(() => {
+    if (fontsLoaded && !isBootstrapped) {
+      void initialize();
+    }
+  }, [fontsLoaded, initialize, isBootstrapped]);
+
+  if (!fontsLoaded || !isBootstrapped) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          justifyContent: 'center',
+          alignItems: 'center',
+          backgroundColor: theme.colors.bgPrimary,
+        }}
+      >
+        <ActivityIndicator color={theme.colors.accentPrimary} size="large" />
+      </View>
+    );
+  }
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <SafeAreaProvider>
+      <StatusBar style="light" />
+      <AppNavigator />
+      <FeedbackOverlay />
+    </SafeAreaProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
