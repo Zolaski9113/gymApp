@@ -1,7 +1,7 @@
 import { PropsWithChildren, ReactNode, useEffect, useRef } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, ImageBackground, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { theme, typography } from '../theme/theme';
 
 type ScreenProps = PropsWithChildren<{
@@ -53,25 +53,39 @@ export const Screen = ({ title, subtitle, rightSlot, children, scroll = true }: 
   );
 
   return (
-    <LinearGradient colors={[theme.colors.bgPrimary, '#040913', '#071022']} style={styles.gradient}>
-      <Animated.View style={[styles.auraPurple, { opacity: auraOpacity, transform: [{ translateY: auraTranslate }, { scale: auraScale }] }]} />
-      <Animated.View style={[styles.auraBlue, { opacity: auraOpacity, transform: [{ translateY: Animated.multiply(auraTranslate, -1) }, { scale: auraScale }] }]} />
-      <Animated.View style={[styles.auraCore, { opacity: auraOpacity, transform: [{ scale: auraScale }] }]} />
-      <SafeAreaView style={styles.safeArea}>
-        <View style={styles.header}>
-          <View>
-            <Text style={styles.title}>{title}</Text>
-            {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+    <ImageBackground
+      source={require('../../../assets/jinwoo-purple.jpg')}
+      style={styles.bgImageWrap}
+      imageStyle={styles.bgImage}
+      resizeMode="cover"
+    >
+      <LinearGradient colors={['rgba(2, 5, 12, 0.94)', 'rgba(3, 9, 22, 0.95)', 'rgba(6, 14, 30, 0.96)']} style={styles.gradient}>
+        <Animated.View style={[styles.auraPurple, { opacity: auraOpacity, transform: [{ translateY: auraTranslate }, { scale: auraScale }] }]} />
+        <Animated.View style={[styles.auraBlue, { opacity: auraOpacity, transform: [{ translateY: Animated.multiply(auraTranslate, -1) }, { scale: auraScale }] }]} />
+        <Animated.View style={[styles.auraCore, { opacity: auraOpacity, transform: [{ scale: auraScale }] }]} />
+        <SafeAreaView style={styles.safeArea}>
+          <View style={styles.header}>
+            <View>
+              <Text style={styles.title}>{title}</Text>
+              {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+            </View>
+            {rightSlot}
           </View>
-          {rightSlot}
-        </View>
-        {body}
-      </SafeAreaView>
-    </LinearGradient>
+          {body}
+        </SafeAreaView>
+      </LinearGradient>
+    </ImageBackground>
   );
 };
 
 const styles = StyleSheet.create({
+  bgImageWrap: {
+    flex: 1,
+    backgroundColor: theme.colors.bgPrimary,
+  },
+  bgImage: {
+    opacity: 0.18,
+  },
   gradient: { flex: 1 },
   auraPurple: {
     position: 'absolute',

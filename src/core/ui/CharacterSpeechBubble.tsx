@@ -25,6 +25,10 @@ export const CharacterSpeechBubble = ({
   const translateY = useRef(new Animated.Value(220)).current;
   const opacity = useRef(new Animated.Value(0)).current;
   const [rendered, setRendered] = useState(false);
+  const [useFallbackImage, setUseFallbackImage] = useState(false);
+
+  const fallbackSource = require('../../../assets/jinwoo-purple.png');
+  const source = useFallbackImage ? fallbackSource : (characterImage ?? fallbackSource);
 
   // Keep onDismiss stable across stale closure captures
   const onDismissRef = useRef(onDismiss);
@@ -44,6 +48,7 @@ export const CharacterSpeechBubble = ({
 
   useEffect(() => {
     if (!visible) return;
+    setUseFallbackImage(false);
     setRendered(true);
     translateY.setValue(220);
     opacity.setValue(0);
@@ -73,11 +78,14 @@ export const CharacterSpeechBubble = ({
           </View>
 
           {/* Character image */}
-          <Image
-            source={characterImage ?? require('../../../assets/jinwoo-purple.png')}
-            style={styles.character}
-            resizeMode="contain"
-          />
+          <View style={styles.characterFrame}>
+            <Image
+              source={source}
+              style={styles.character}
+              resizeMode="contain"
+              onError={() => setUseFallbackImage(true)}
+            />
+          </View>
         </Animated.View>
       </Pressable>
     </Modal>
@@ -93,14 +101,17 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'flex-end',
+    justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingBottom: 24,
   },
   bubbleWrapper: {
     flex: 1,
+    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 50,
+    marginBottom: 40,
+    marginRight: 8,
   },
   bubble: {
     flex: 1,
@@ -125,9 +136,22 @@ const styles = StyleSheet.create({
     borderBottomColor: 'transparent',
     borderLeftColor: theme.colors.accentPrimary,
   },
-  character: {
+  characterFrame: {
     width: 128,
     height: 230,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(69, 216, 255, 0.45)',
+    backgroundColor: 'rgba(7, 12, 26, 0.82)',
+    overflow: 'hidden',
+    shadowColor: theme.colors.accentPrimary,
+    shadowOpacity: 0.35,
+    shadowRadius: 14,
+    elevation: 7,
+  },
+  character: {
+    width: '100%',
+    height: '100%',
   },
   speakerName: {
     color: theme.colors.accentPrimary,

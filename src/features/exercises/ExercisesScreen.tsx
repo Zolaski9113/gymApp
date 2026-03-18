@@ -169,9 +169,10 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.border,
     borderRadius: theme.radii.md,
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingVertical: 9,
     color: theme.colors.textPrimary,
     fontFamily: typography.body,
+    backgroundColor: 'rgba(7, 20, 36, 0.92)',
   },
   resultLabel: {
     marginTop: 8,
@@ -259,7 +260,7 @@ const styles = StyleSheet.create({
   },
   preview: {
     width: '100%',
-    height: 96,
+    height: 92,
     borderRadius: theme.radii.md,
     backgroundColor: theme.colors.bgSecondary,
   },
@@ -268,6 +269,7 @@ const styles = StyleSheet.create({
     fontFamily: typography.heading,
     fontSize: 13,
     marginTop: 8,
+    minHeight: 34,
   },
   meta: {
     marginTop: 4,

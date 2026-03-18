@@ -27,17 +27,24 @@ export const PrimaryButton = ({ label, onPress, disabled, compact = false }: Pro
 
 const styles = StyleSheet.create({
   button: {
-    backgroundColor: theme.colors.accentSecondary,
+    backgroundColor: 'rgba(47, 107, 228, 0.9)',
     borderRadius: theme.radii.md,
-    paddingVertical: 11,
+    paddingVertical: 12,
     paddingHorizontal: 16,
     alignItems: 'center',
-    borderWidth: 1,
+    justifyContent: 'center',
+    minHeight: 44,
+    borderWidth: 1.4,
     borderColor: theme.colors.accentPrimary,
+    shadowColor: theme.colors.accentPrimary,
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
   },
   compact: {
     paddingVertical: 8,
     paddingHorizontal: 10,
+    minHeight: 36,
   },
   disabled: {
     opacity: 0.45,
@@ -50,5 +57,6 @@ const styles = StyleSheet.create({
     fontFamily: typography.heading,
     fontSize: 13,
     letterSpacing: 0.4,
+    textAlign: 'center',
   },
 });

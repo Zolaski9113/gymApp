@@ -48,14 +48,14 @@ const styles = StyleSheet.create({
   track: {
     height: 12,
     borderRadius: theme.radii.pill,
-    backgroundColor: theme.colors.cardAlt,
+    backgroundColor: 'rgba(7, 20, 36, 0.95)',
     borderWidth: 1,
     borderColor: theme.colors.border,
     overflow: 'hidden',
   },
   fill: {
     height: '100%',
-    backgroundColor: theme.colors.accentPrimary,
+    backgroundColor: '#1885ff',
   },
   value: {
     color: theme.colors.textPrimary,

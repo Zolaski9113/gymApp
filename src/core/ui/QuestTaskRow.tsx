@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
   },
   headlineRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
     gap: 8,
   },
@@ -82,6 +82,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    flex: 1,
   },
   iconBadge: {
     width: 24,
@@ -103,6 +104,7 @@ const styles = StyleSheet.create({
     color: theme.colors.accentSuccess,
     fontFamily: typography.body,
     fontSize: 12,
+    flexShrink: 0,
   },
   progressText: {
     color: theme.colors.textSecondary,
@@ -112,6 +114,7 @@ const styles = StyleSheet.create({
   actions: {
     alignItems: 'flex-end',
     gap: 8,
+    marginTop: 2,
   },
   doneBadge: {
     flexDirection: 'row',

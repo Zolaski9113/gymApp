@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Slider from '@react-native-community/slider';
 import { format, parseISO, subDays } from 'date-fns';
 import { Screen } from '../../core/ui/Screen';
-import { GlowCard } from '../../core/ui/GlowCard';
+import { SystemPanel } from '../../core/ui/SystemPanel';
 import { useAppStore } from '../../store/useAppStore';
 import { theme, typography } from '../../core/theme/theme';
 import { MiniBarChart } from '../../core/ui/MiniBarChart';
@@ -142,8 +142,9 @@ export const ProfileScreen = () => {
   };
 
   return (
-    <Screen title="Hunter Profile" subtitle="History, streaks, and achievements">
-      <GlowCard>
+    <Screen title="SYSTEM PROFILE" subtitle="History, streaks, and achievements">
+      <SystemPanel>
+        <Text style={styles.panelTitle}>PLAYER INFO</Text>
         <Text style={styles.name}>Player One</Text>
         <Text style={styles.meta}>Current level: {profile.level}</Text>
         <Text style={styles.meta}>Total XP earned: {profile.totalXp}</Text>
@@ -166,14 +167,16 @@ export const ProfileScreen = () => {
             <Text style={styles.resetHint}>Tap again to confirm. This clears XP, level, streak, logs, weight history, and records.</Text>
           ) : null}
         </View>
-      </GlowCard>
+      </SystemPanel>
 
-      <GlowCard>
-        <MiniBarChart title="7-Day XP Trend" points={xpPoints} suffix="" />
-      </GlowCard>
+      <SystemPanel>
+        <Text style={styles.panelTitle}>7-DAY XP TREND</Text>
+        <MiniBarChart title="" points={xpPoints} suffix="" />
+      </SystemPanel>
 
-      <GlowCard>
-        <MiniBarChart title="Bodyweight Trend" points={bodyweightPoints} suffix="kg" />
+      <SystemPanel>
+        <Text style={styles.panelTitle}>BODYWEIGHT TREND</Text>
+        <MiniBarChart title="" points={bodyweightPoints} suffix="kg" />
         <View style={styles.weightRow}>
           <TextInput
             value={weightInput}
@@ -185,10 +188,10 @@ export const ProfileScreen = () => {
           />
           <PrimaryButton label="Save" onPress={() => void onLogBodyweight()} compact />
         </View>
-      </GlowCard>
+      </SystemPanel>
 
-      <GlowCard>
-        <Text style={styles.sectionTitle}>Daily Quest Targets</Text>
+      <SystemPanel>
+        <Text style={styles.panelTitle}>DAILY QUEST TARGETS</Text>
         {!isEditingQuests ? (
           <View style={styles.questSummaryWrap}>
             {orderedQuests.slice(0, 3).map((quest) => (
@@ -273,10 +276,10 @@ export const ProfileScreen = () => {
             <PrimaryButton label="OK" onPress={() => void onConfirmQuestEdit()} />
           </View>
         )}
-      </GlowCard>
+      </SystemPanel>
 
-      <GlowCard>
-        <Text style={styles.sectionTitle}>Achievements</Text>
+      <SystemPanel>
+        <Text style={styles.panelTitle}>ACHIEVEMENTS</Text>
         {achievements.map((achievement) => (
           <View key={achievement.id} style={styles.itemRow}>
             <View style={dotStyle(achievement.unlocked)} />
@@ -286,10 +289,10 @@ export const ProfileScreen = () => {
             </View>
           </View>
         ))}
-      </GlowCard>
+      </SystemPanel>
 
-      <GlowCard>
-        <Text style={styles.sectionTitle}>Personal Records</Text>
+      <SystemPanel>
+        <Text style={styles.panelTitle}>PERSONAL RECORDS</Text>
         {personalRecords.length === 0 ? (
           <Text style={styles.itemDescription}>No personal records yet. Complete workouts to create them.</Text>
         ) : (
@@ -305,10 +308,10 @@ export const ProfileScreen = () => {
             </View>
           ))
         )}
-      </GlowCard>
+      </SystemPanel>
 
-      <GlowCard>
-        <Text style={styles.sectionTitle}>Recent Workouts</Text>
+      <SystemPanel>
+        <Text style={styles.panelTitle}>RECENT WORKOUTS</Text>
         {logs.length === 0 ? (
           <Text style={styles.itemDescription}>No workouts logged yet.</Text>
         ) : (
@@ -324,12 +327,24 @@ export const ProfileScreen = () => {
             </View>
           ))
         )}
-      </GlowCard>
+      </SystemPanel>
     </Screen>
   );
 };
 
 const styles = StyleSheet.create({
+  panelTitle: {
+    color: '#3ca8ff',
+    fontFamily: typography.title,
+    fontSize: 20,
+    textAlign: 'center',
+    marginBottom: 10,
+    letterSpacing: 1.2,
+    textShadowColor: '#3ca8ff',
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 8,
+    textTransform: 'uppercase',
+  },
   name: {
     color: theme.colors.textPrimary,
     fontFamily: typography.title,
@@ -361,6 +376,7 @@ const styles = StyleSheet.create({
     color: theme.colors.textSecondary,
     fontFamily: typography.body,
     fontSize: 12,
+    flexShrink: 1,
   },
   weightRow: {
     marginTop: 10,
@@ -395,7 +411,7 @@ const styles = StyleSheet.create({
   questEditorHead: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: 8,
   },
   questAdjustRow: {

@@ -9,7 +9,7 @@ import { PrimaryButton } from '../../core/ui/PrimaryButton';
 import { ProgramStyle } from '../programs/programGenerator';
 import { WEEK_DAYS } from '../../core/constants/gameConfig';
 import { MediaImage } from '../../core/ui/MediaImage';
-import { StaggerReveal } from '../../core/ui/StaggerReveal';
+import { RpgProgressBar } from '../../core/ui/RpgProgressBar';
 
 const STYLES: ProgramStyle[] = ['Push Pull Legs', 'Upper Lower', 'Full Body'];
 
@@ -33,8 +33,8 @@ export const PlannerScreen = () => {
 
   const [dayCount, setDayCount] = useState(4);
   const [style, setStyle] = useState<ProgramStyle>('Push Pull Legs');
+  const [editing, setEditing] = useState(false);
   const [selectedMove, setSelectedMove] = useState<number | null>(null);
-  const [editMode, setEditMode] = useState(false);
 
   const exerciseMap = useMemo(() => new Map(exercises.map((item) => [item.id, item])), [exercises]);
 
@@ -44,189 +44,211 @@ export const PlannerScreen = () => {
       const completedSet = new Set(logs.filter((log) => log.day === day).map((log) => log.exerciseId));
       const completedCount = dayEntries.filter((entry) => completedSet.has(entry.exerciseId)).length;
       const progress = dayEntries.length === 0 ? 0 : Math.round((completedCount / dayEntries.length) * 100);
-
-      return {
-        day,
-        entries: dayEntries,
-        completedCount,
-        progress,
-      };
+      return { day, entries: dayEntries, completedCount, progress };
     });
   }, [entries, logs]);
 
+  const weeklyTotal = entries.length;
+  const weeklyCompleted = grouped.reduce((sum, item) => sum + item.completedCount, 0);
+
   return (
-    <Screen title="Mission Planner" subtitle="Build your weekly dungeon run">
+    <Screen title="SYSTEM PLANNER" subtitle="Weekly command board">
       <GlowCard>
-        <Text style={styles.sectionTitle}>Weekly Planner Overview</Text>
-        <Text style={styles.sectionSubtext}>Select split and frequency, then generate a realistic weekly plan.</Text>
+        <Text style={styles.panelLabel}>WEEK STATUS</Text>
+        <View style={styles.overviewRow}>
+          <View style={styles.statusBlock}>
+            <Text style={styles.statusKey}>TOTAL</Text>
+            <Text style={styles.statusValue}>{weeklyTotal}</Text>
+          </View>
+          <View style={styles.statusBlock}>
+            <Text style={styles.statusKey}>DONE</Text>
+            <Text style={styles.statusValue}>{weeklyCompleted}</Text>
+          </View>
+          <View style={styles.statusBlock}>
+            <Text style={styles.statusKey}>MODE</Text>
+            <Text style={styles.statusValueSmall}>{editing ? 'EDIT' : 'VIEW'}</Text>
+          </View>
+        </View>
+        <RpgProgressBar value={weeklyCompleted} max={Math.max(1, weeklyTotal)} label="Weekly completion" />
+      </GlowCard>
+
+      <GlowCard>
+        <Text style={styles.panelLabel}>PROGRAM CONFIG</Text>
 
         <View style={styles.row}>
           {[3, 4, 5, 6].map((option) => (
-            <PrimaryChip
+            <Pressable
               key={option}
-              active={dayCount === option}
-              label={`${option} Days`}
+              style={[styles.chip, dayCount === option && styles.chipActive]}
               onPress={() => setDayCount(option)}
-            />
+            >
+              <Text style={[styles.chipText, dayCount === option && styles.chipTextActive]}>{option} DAYS</Text>
+            </Pressable>
           ))}
         </View>
 
         <View style={styles.rowWrap}>
           {STYLES.map((option) => (
-            <PrimaryChip
+            <Pressable
               key={option}
-              active={style === option}
-              label={option}
+              style={[styles.chip, style === option && styles.chipActive]}
               onPress={() => setStyle(option)}
-            />
+            >
+              <Text style={[styles.chipText, style === option && styles.chipTextActive]}>{option.toUpperCase()}</Text>
+            </Pressable>
           ))}
         </View>
-      </GlowCard>
 
-      <View style={styles.calendarStrip}>
-        {grouped.map((group) => (
-          <View key={group.day} style={styles.calendarCell}>
-            <Text style={styles.calendarDay}>{group.day.slice(0, 3)}</Text>
-            <Text style={group.entries.length > 0 ? styles.calendarWorkout : styles.calendarRest}>
-              {group.entries.length > 0 ? `${group.progress}%` : 'REST'}
-            </Text>
-          </View>
-        ))}
-      </View>
-
-      <View style={styles.cardsSection}>
-        {grouped.map((group, index) => (
-          <StaggerReveal key={group.day} index={index}>
-            <GlowCard>
-              <View style={styles.dayHeader}>
-                <View style={styles.dayTitleWrap}>
-                  <Text style={styles.dayTitle}>{group.day}</Text>
-                  <View style={styles.focusBadge}>
-                    <Text style={styles.focusBadgeText}>{getDayFocusLabel(group.entries)}</Text>
-                  </View>
-                </View>
-                <Text style={styles.dayMeta}>
-                  {group.completedCount}/{group.entries.length} complete
-                </Text>
-              </View>
-
-              {group.entries.length === 0 ? (
-                <Text style={styles.empty}>Rest and recover.</Text>
-              ) : (
-                group.entries.map((entry) => {
-                  const exercise = exerciseMap.get(entry.exerciseId);
-                  const completed = logs.some((log) => log.day === entry.day && log.exerciseId === entry.exerciseId);
-
-                  return (
-                    <View key={entry.id} style={styles.exerciseCard}>
-                      <MediaImage
-                        primaryUri={exercise?.thumbnailImage}
-                        fallbackUri={exercise?.gifPreview}
-                        style={styles.thumb}
-                      />
-
-                      <View style={styles.exerciseContent}>
-                        <Text style={styles.entryName}>{entry.exerciseName}</Text>
-                        <Text style={styles.entryMeta}>
-                          {entry.sets}x{entry.reps} • Rest {entry.restSeconds}s
-                        </Text>
-
-                        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.moveRow}>
-                          {WEEK_DAYS.map((day) => {
-                            const active = day === entry.day;
-                            const shown = editMode || selectedMove === entry.id;
-                            if (!shown && !active) return null;
-                            return (
-                              <Pressable
-                                key={`${entry.id}-${day}`}
-                                style={[styles.moveChip, active && styles.moveChipActive]}
-                                onPress={() => {
-                                  if (active) return;
-                                  void movePlannerEntry(entry.id, day);
-                                  setSelectedMove(null);
-                                }}
-                              >
-                                <Text style={[styles.moveChipText, active && styles.moveChipTextActive]}>{day.slice(0, 3)}</Text>
-                              </Pressable>
-                            );
-                          })}
-                        </ScrollView>
-                      </View>
-
-                      <View style={styles.rightRail}>
-                        <Pressable
-                          onPress={() => setSelectedMove(selectedMove === entry.id ? null : entry.id)}
-                          style={styles.iconButton}
-                        >
-                          <Ionicons name="swap-horizontal" size={18} color={theme.colors.accentPrimary} />
-                        </Pressable>
-                        {completed ? (
-                          <Ionicons name="checkmark-circle" size={22} color={theme.colors.accentSuccess} />
-                        ) : (
-                          <Ionicons name="ellipse-outline" size={20} color={theme.colors.textSecondary} />
-                        )}
-                      </View>
-                    </View>
-                  );
-                })
-              )}
-            </GlowCard>
-          </StaggerReveal>
-        ))}
-      </View>
-
-      <GlowCard>
-        <View style={styles.actionsSection}>
-          <Text style={styles.sectionTitle}>Program Actions</Text>
-          <PrimaryButton label="Generate Program" onPress={() => void generate(dayCount, style)} />
+        <View style={styles.actionsColumn}>
+          <PrimaryButton label="GENERATE PROGRAM" onPress={() => void generate(dayCount, style)} />
           <PrimaryButton
-            label={editMode ? 'Editing Enabled' : 'Edit Program'}
+            label={editing ? 'EXIT EDIT MODE' : 'ENTER EDIT MODE'}
             onPress={() => {
-              setEditMode((value) => !value);
+              setEditing((value) => !value);
               setSelectedMove(null);
             }}
           />
           <PrimaryButton
-            label="Reset Program"
+            label="RESET PROGRAM"
             onPress={() => {
-              setEditMode(false);
+              setEditing(false);
               setSelectedMove(null);
               void clearWeeklyProgram();
             }}
           />
         </View>
       </GlowCard>
+
+      <GlowCard>
+        <Text style={styles.panelLabel}>WEEKLY BOARD</Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.boardRow}>
+          {grouped.map((group) => (
+            <View key={group.day} style={styles.boardCell}>
+              <Text style={styles.boardDay}>{group.day.slice(0, 3).toUpperCase()}</Text>
+              <Text style={styles.boardCount}>{group.entries.length}</Text>
+              <Text style={styles.boardProgress}>{group.entries.length > 0 ? `${group.progress}%` : 'REST'}</Text>
+            </View>
+          ))}
+        </ScrollView>
+      </GlowCard>
+
+      {grouped.map((group) => (
+        <GlowCard key={group.day}>
+          <View style={styles.dayHeader}>
+            <View>
+              <Text style={styles.dayTitle}>{group.day.toUpperCase()}</Text>
+              <Text style={styles.dayFocus}>{getDayFocusLabel(group.entries)}</Text>
+            </View>
+            <Text style={styles.dayMeta}>{group.completedCount}/{group.entries.length} DONE</Text>
+          </View>
+
+          {group.entries.length === 0 ? (
+            <Text style={styles.restText}>No exercise scheduled.</Text>
+          ) : (
+            <View style={styles.dayEntriesWrap}>
+              {group.entries.map((entry) => {
+                const exercise = exerciseMap.get(entry.exerciseId);
+                const completed = logs.some((log) => log.day === entry.day && log.exerciseId === entry.exerciseId);
+                const showMove = editing || selectedMove === entry.id;
+
+                return (
+                  <View key={entry.id} style={styles.entryCard}>
+                    <MediaImage
+                      primaryUri={exercise?.thumbnailImage}
+                      fallbackUri={exercise?.gifPreview}
+                      style={styles.thumb}
+                    />
+
+                    <View style={styles.entryContent}>
+                      <Text style={styles.entryName} numberOfLines={2}>{entry.exerciseName}</Text>
+                      <Text style={styles.entryMeta}>{entry.sets}x{entry.reps} • REST {entry.restSeconds}s</Text>
+
+                      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.moveRow}>
+                        {WEEK_DAYS.map((targetDay) => {
+                          const active = targetDay === entry.day;
+                          if (!showMove && !active) return null;
+
+                          return (
+                            <Pressable
+                              key={`${entry.id}-${targetDay}`}
+                              style={[styles.moveChip, active && styles.moveChipActive]}
+                              onPress={() => {
+                                if (active) return;
+                                void movePlannerEntry(entry.id, targetDay);
+                                setSelectedMove(null);
+                              }}
+                            >
+                              <Text style={[styles.moveChipText, active && styles.moveChipTextActive]}>{targetDay.slice(0, 3).toUpperCase()}</Text>
+                            </Pressable>
+                          );
+                        })}
+                      </ScrollView>
+                    </View>
+
+                    <View style={styles.entryRight}>
+                      <Pressable
+                        style={styles.swapButton}
+                        onPress={() => setSelectedMove(selectedMove === entry.id ? null : entry.id)}
+                      >
+                        <Ionicons name="swap-horizontal" size={16} color={theme.colors.accentPrimary} />
+                      </Pressable>
+                      <Ionicons
+                        name={completed ? 'checkmark-circle' : 'ellipse-outline'}
+                        size={20}
+                        color={completed ? theme.colors.accentSuccess : theme.colors.textSecondary}
+                      />
+                    </View>
+                  </View>
+                );
+              })}
+            </View>
+          )}
+        </GlowCard>
+      ))}
     </Screen>
   );
 };
 
-const PrimaryChip = ({
-  active,
-  label,
-  onPress,
-}: {
-  active: boolean;
-  label: string;
-  onPress: () => void;
-}) => (
-  <Text onPress={onPress} style={[styles.chip, active && styles.chipActive]}>
-    {label}
-  </Text>
-);
-
 const styles = StyleSheet.create({
-  sectionTitle: {
-    color: theme.colors.textPrimary,
+  panelLabel: {
+    color: theme.colors.accentPrimary,
     fontFamily: typography.heading,
+    letterSpacing: 1.2,
+    fontSize: 11,
     marginBottom: 8,
-    fontSize: 16,
   },
-  sectionSubtext: {
+  overviewRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 10,
+  },
+  statusBlock: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    backgroundColor: 'rgba(9, 24, 44, 0.84)',
+    borderRadius: theme.radii.md,
+    paddingVertical: 10,
+    paddingHorizontal: 8,
+    alignItems: 'center',
+  },
+  statusKey: {
     color: theme.colors.textSecondary,
     fontFamily: typography.body,
-    marginBottom: 10,
-    fontSize: 12,
-    lineHeight: 18,
+    fontSize: 10,
+    letterSpacing: 0.7,
+  },
+  statusValue: {
+    color: theme.colors.textPrimary,
+    fontFamily: typography.title,
+    fontSize: 20,
+    marginTop: 4,
+  },
+  statusValueSmall: {
+    color: theme.colors.textPrimary,
+    fontFamily: typography.heading,
+    fontSize: 13,
+    marginTop: 8,
   },
   row: {
     flexDirection: 'row',
@@ -238,158 +260,161 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
-    marginBottom: 2,
   },
   chip: {
     borderWidth: 1,
     borderColor: theme.colors.border,
-    color: theme.colors.textSecondary,
-    backgroundColor: theme.colors.cardAlt,
-    borderRadius: theme.radii.pill,
-    paddingHorizontal: 12,
+    backgroundColor: 'rgba(9, 24, 44, 0.84)',
+    borderRadius: 10,
+    paddingHorizontal: 10,
     paddingVertical: 8,
-    fontFamily: typography.body,
-    overflow: 'hidden',
   },
   chipActive: {
     borderColor: theme.colors.accentPrimary,
-    color: theme.colors.textPrimary,
-    backgroundColor: 'rgba(127, 100, 255, 0.28)',
+    backgroundColor: 'rgba(38, 108, 220, 0.5)',
   },
-  calendarStrip: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    backgroundColor: 'rgba(20, 26, 58, 0.7)',
+  chipText: {
+    color: theme.colors.textSecondary,
+    fontFamily: typography.body,
+    fontSize: 11,
+  },
+  chipTextActive: {
+    color: theme.colors.textPrimary,
+    fontFamily: typography.heading,
+  },
+  actionsColumn: {
+    gap: 8,
+    marginTop: 10,
+  },
+  boardRow: {
+    gap: 8,
+  },
+  boardCell: {
+    width: 78,
     borderWidth: 1,
     borderColor: theme.colors.border,
-    borderRadius: theme.radii.md,
+    backgroundColor: 'rgba(9, 24, 44, 0.84)',
+    borderRadius: 10,
     paddingVertical: 10,
     paddingHorizontal: 8,
-  },
-  calendarCell: {
     alignItems: 'center',
-    minWidth: 40,
   },
-  calendarDay: {
+  boardDay: {
     color: theme.colors.textSecondary,
     fontFamily: typography.body,
-    fontSize: 11,
+    fontSize: 10,
   },
-  calendarWorkout: {
+  boardCount: {
     marginTop: 4,
-    color: theme.colors.accentPrimary,
+    color: theme.colors.textPrimary,
     fontFamily: typography.heading,
-    fontSize: 11,
+    fontSize: 18,
   },
-  calendarRest: {
-    marginTop: 4,
-    color: theme.colors.textSecondary,
+  boardProgress: {
+    marginTop: 2,
+    color: theme.colors.accentPrimary,
     fontFamily: typography.body,
-    fontSize: 11,
-  },
-  cardsSection: {
-    gap: theme.spacing.sm,
+    fontSize: 10,
   },
   dayHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
+    gap: 8,
     marginBottom: 8,
   },
-  dayTitleWrap: {
-    gap: 6,
-  },
   dayTitle: {
-    color: theme.colors.accentPrimary,
+    color: theme.colors.textPrimary,
     fontFamily: typography.heading,
     fontSize: 15,
+    letterSpacing: 0.5,
   },
-  focusBadge: {
-    alignSelf: 'flex-start',
-    borderWidth: 1,
-    borderColor: theme.colors.accentPurple,
-    borderRadius: theme.radii.pill,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    backgroundColor: 'rgba(180, 80, 255, 0.18)',
-  },
-  focusBadgeText: {
-    color: theme.colors.textPrimary,
+  dayFocus: {
+    marginTop: 2,
+    color: theme.colors.accentPrimary,
     fontFamily: typography.body,
-    fontSize: 10,
+    fontSize: 11,
   },
   dayMeta: {
     color: theme.colors.textSecondary,
     fontFamily: typography.body,
-    fontSize: 12,
+    fontSize: 11,
+    marginTop: 2,
   },
-  empty: {
+  restText: {
     color: theme.colors.textSecondary,
     fontFamily: typography.body,
   },
-  exerciseCard: {
-    marginTop: 8,
+  dayEntriesWrap: {
+    gap: 8,
+  },
+  entryCard: {
     borderWidth: 1,
     borderColor: theme.colors.border,
     borderRadius: 12,
-    backgroundColor: theme.colors.cardAlt,
+    backgroundColor: 'rgba(8, 22, 41, 0.82)',
     flexDirection: 'row',
-    padding: 8,
     gap: 8,
+    padding: 8,
   },
   thumb: {
-    width: 76,
-    height: 64,
+    width: 74,
+    height: 68,
     borderRadius: 8,
     backgroundColor: theme.colors.bgSecondary,
   },
-  exerciseContent: {
+  entryContent: {
     flex: 1,
   },
   entryName: {
     color: theme.colors.textPrimary,
     fontFamily: typography.heading,
     fontSize: 13,
+    minHeight: 34,
   },
   entryMeta: {
+    marginTop: 3,
     color: theme.colors.textSecondary,
     fontFamily: typography.body,
-    fontSize: 12,
-    marginTop: 2,
-  },
-  rightRail: {
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  iconButton: {
-    padding: 2,
+    fontSize: 11,
   },
   moveRow: {
-    marginTop: 6,
+    marginTop: 7,
     gap: 6,
   },
   moveChip: {
     borderWidth: 1,
     borderColor: theme.colors.border,
-    backgroundColor: theme.colors.card,
-    borderRadius: theme.radii.pill,
-    paddingHorizontal: 10,
+    borderRadius: 8,
+    backgroundColor: 'rgba(7, 20, 36, 0.95)',
+    paddingHorizontal: 8,
     paddingVertical: 5,
   },
   moveChipActive: {
     borderColor: theme.colors.accentPrimary,
-    backgroundColor: 'rgba(69, 216, 255, 0.2)',
+    backgroundColor: 'rgba(38, 108, 220, 0.5)',
   },
   moveChipText: {
     color: theme.colors.textSecondary,
     fontFamily: typography.body,
-    fontSize: 11,
+    fontSize: 10,
   },
   moveChipTextActive: {
     color: theme.colors.textPrimary,
+    fontFamily: typography.heading,
   },
-  actionsSection: {
-    gap: theme.spacing.sm,
-    paddingTop: 2,
+  entryRight: {
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  swapButton: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    backgroundColor: 'rgba(7, 20, 36, 0.95)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

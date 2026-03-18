@@ -52,15 +52,20 @@ export const AppNavigator = () => {
             tabBarActiveTintColor: theme.colors.accentPrimary,
             tabBarInactiveTintColor: theme.colors.textSecondary,
             tabBarStyle: {
-              height: 94,
-              backgroundColor: theme.colors.bgSecondary,
+              height: 92,
+              backgroundColor: 'rgba(6, 16, 31, 0.95)',
               borderTopColor: theme.colors.border,
-              paddingBottom: 18,
+              borderTopWidth: 1.2,
+              paddingBottom: 12,
               paddingTop: 8,
             },
             tabBarLabelStyle: {
               fontSize: 11,
               fontFamily: 'Orbitron_500Medium',
+            },
+            tabBarItemStyle: {
+              borderRadius: 10,
+              marginHorizontal: 2,
             },
             tabBarIcon: ({ color, size }) => {
               const icons: Record<keyof RootTabs, keyof typeof Ionicons.glyphMap> = {
